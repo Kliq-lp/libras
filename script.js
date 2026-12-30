@@ -10,38 +10,60 @@ const params = new URLSearchParams(location.search);
 const demo = params.has('demo');
 
 const SINAIS = [
-  { id:'bonito', palavra:'BONITO', fala:'bonito', emoji:'✨', como:'Mão aberta com dedos separados na frente do rosto, fazendo um círculo e fechando em “A” na frente do queixo. Aqui: abra a mão no alto e feche embaixo.' },
-  { id:'amor', palavra:'EU TE AMO', fala:'eu te amo', emoji:'🤟', como:'Polegar, indicador e mindinho esticados; médio e anelar dobrados. (Sinal popular do “I love you”; em Libras, AMOR também se faz com as mãos cruzadas no peito.)' },
-  { id:'oi', palavra:'OI', fala:'oi', emoji:'👋', como:'Mão aberta acenando de um lado pro outro, perto da altura da cabeça.' },
-  { id:'obrigado', palavra:'OBRIGADO', fala:'obrigado', emoji:'🙏', como:'Mão aberta com dedos juntos perto do queixo, movendo pra frente. Aqui: comece perto do rosto e desça a mão aberta.' },
-  { id:'legal', palavra:'LEGAL', fala:'legal', emoji:'👌', como:'Polegar e indicador formando um círculo (OK), os outros três dedos esticados.' },
-  { id:'paz', palavra:'PAZ', fala:'paz', emoji:'✌️', como:'Indicador e médio esticados e separados em V. (Gesto popular da paz; em Libras o sinal é com as duas mãos em “P”.)' },
-  { id:'sim', palavra:'SIM', fala:'sim', emoji:'✅', como:'Mão fechada em “S” balançando pra baixo e pra cima pelo pulso, como um “sim” com a cabeça.' },
-  { id:'nao', palavra:'NÃO', fala:'não', emoji:'🚫', como:'Indicador e médio esticados e juntinhos, balançando de um lado pro outro.' },
-  { id:'bom', palavra:'BOM', fala:'bom', emoji:'👍', como:'Polegar pra cima, resto da mão fechado — positivo! (Em Libras, BOM também sai da boca com a mão abrindo.)' },
+ {id:'bonito',palavra:'BONITO',fala:'bonito',emoji:'✨',como:'Mão aberta em frente ao rosto faz movimento circular/varrendo a face e fecha no final, perto do queixo.'},
+ {id:'amor',palavra:'AMOR',fala:'amor',emoji:'❤️',como:'Mão aberta no peito, na altura do coração, fecha em punho — como fechar o coração. (Não é o 🤟 da ASL.)'},
+ {id:'oi',palavra:'OI / OLÁ',fala:'oi',emoji:'👋',como:'Configuração em “O” abrindo para “I” (mindinho erguido), com movimento; ou mão aberta acenando perto da têmpora.'},
+ {id:'obrigado',palavra:'OBRIGADO',fala:'obrigado',emoji:'🙏',como:'Pontas dos dedos da mão aberta/B tocam a testa (variação: queixo) e a mão projeta para frente, em direção à pessoa.'},
+ {id:'legal',palavra:'LEGAL',fala:'legal',emoji:'😎',como:'Configuração de CONHECER, com quatro dedos, ao lado do rosto na linha do osso (da costeleta para baixo), batendo. Sorriso aberto = legal de verdade.'},
+ {id:'paz',palavra:'PAZ',fala:'paz',emoji:'🕊️',como:'Duas mãos em configuração “P” descendo levemente juntas à frente do peito. (Não é o V popular.)'},
+ {id:'sim',palavra:'SIM',fala:'sim',emoji:'✅',como:'Mão em “S” flexionando para baixo pelo pulso, duas vezes, como aceno afirmativo de cabeça.'},
+ {id:'nao',palavra:'NÃO',fala:'não',emoji:'🚫',como:'Indicador e médio estendidos e juntos balançando lateralmente, com negação de cabeça.'},
+ {id:'bom',palavra:'BOM',fala:'bom',emoji:'👍',como:'Mão em “B”/dedos unidos toca o queixo/boca e se abre projetando para frente.'},
+ {id:'feliz',palavra:'FELIZ',fala:'feliz',emoji:'😄',como:'Duas mãos em “F” ao lado do rosto descendo em zigue-zague, como confetes caindo, com sorriso.'},
+ {id:'amigo',palavra:'AMIGO',fala:'amigo',emoji:'🤝',como:'Mão em “B”, palma para cima, bate duas vezes no peito, na altura do coração.'},
+ {id:'casa',palavra:'CASA',fala:'casa',emoji:'🏠',como:'Pontas dos dedos das duas mãos unidas e inclinadas formando o telhado, à frente do peito.'},
+ {id:'comer',palavra:'COMER',fala:'comer',emoji:'🍽️',como:'Mão em pinça, pontas dos dedos reunidas, tocando repetidamente a boca.'},
+ {id:'agua',palavra:'ÁGUA',fala:'água',emoji:'💧',como:'Mão em “L” (indicador dobrado em variação) batendo suavemente a ponta do indicador no queixo.'},
+ {id:'ajuda',palavra:'AJUDA',fala:'ajuda',emoji:'🆘',como:'Mão fechada em “A” sobre a palma aberta da outra mão, movendo-se para frente/para cima, na direção de quem recebe.'},
+ {id:'porfavor',palavra:'POR FAVOR',fala:'por favor',emoji:'🥺',como:'Palmas unidas à frente do peito, dedos para cima, movimentando levemente para frente e para trás, expressão suave.'},
+ {id:'desculpa',palavra:'DESCULPA',fala:'desculpa',emoji:'🙏',como:'Mão em “Y” (polegar e mindinho), polegar tocando o queixo, vindo de baixo para cima / toque curto, expressão de pesar.'},
 ];
 const porId = Object.fromEntries(SINAIS.map(s=>[s.id,s]));
 
-// ---------- voz ----------
-let vozLiberada = false;
-window.__falou = [];
-function liberarVoz(){
-  if (vozLiberada) return; vozLiberada = true;
-  try{ const u = new SpeechSynthesisUtterance(''); u.volume = 0; speechSynthesis.speak(u); }catch(e){}
+// ---------- voz (do aparelho; seletor, preferindo não-Google) ----------
+let vozLiberada=false, vozEscolhida=null;
+window.__falou=[];
+function liberarVoz(){ if(vozLiberada)return; vozLiberada=true;
+  try{const u=new SpeechSynthesisUtterance('');u.volume=0;speechSynthesis.speak(u);}catch(e){} }
+addEventListener('pointerdown',liberarVoz);
+function vozesPt(){ return ('speechSynthesis' in window)?speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)):[]; }
+function montarSeletorVoz(){
+  const sel=$('voz'); if(!sel) return;
+  const vs=vozesPt(); sel.innerHTML='';
+  if(!vs.length){ sel.innerHTML='<option value="">voz padrão do aparelho</option>'; return; }
+  vs.forEach((v,i)=>{ const o=document.createElement('option'); o.value=i;
+    o.textContent='🔊 '+v.name.replace(/Microsoft |Google /,'')+( /google/i.test(v.name)?' (Google)':'');
+    sel.append(o); });
+  const salva=localStorage.getItem('libras-voz');
+  let idx=vs.findIndex(v=>v.name===salva);
+  if(idx<0) idx=vs.findIndex(v=>!/google/i.test(v.name));   // prefere não-Google
+  if(idx<0){ idx=0; const o=document.createElement('option'); o.disabled=true;
+    o.textContent='(só há voz do Google neste aparelho)'; sel.append(o); }
+  sel.value=idx; vozEscolhida=vs[idx];
+  sel.onchange=()=>{ vozEscolhida=vs[+sel.value]; localStorage.setItem('libras-voz',vozEscolhida.name); falar('oi, essa é a minha voz'); };
 }
-addEventListener('pointerdown', liberarVoz, { once:false });
+if('speechSynthesis' in window){ montarSeletorVoz(); speechSynthesis.onvoiceschanged=montarSeletorVoz; }
 function falar(texto){
   window.__falou.push(texto);
-  if (!('speechSynthesis' in window)) return;
-  try{
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(texto);
-    u.lang = 'pt-BR'; u.rate = .95;
-    const v = speechSynthesis.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang)) || speechSynthesis.getVoices().find(v=>/^pt/i.test(v.lang));
-    if (v) u.voice = v;
+  if(!('speechSynthesis' in window)) return;
+  try{ speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(texto);
+    u.lang='pt-BR'; u.rate=.92; u.pitch=1.05;               // ritmo/tom mais naturais
+    if(vozEscolhida) u.voice=vozEscolhida;
     speechSynthesis.speak(u);
   }catch(e){}
 }
+$('btn-voz-teste')?.addEventListener('click',()=>{liberarVoz();falar('bonito, amor, obrigado');});
 
 // ---------- guia ----------
 const guia = $('guia');
@@ -66,61 +88,73 @@ function caracteristicas(lm){
   return { lm, ext, centro, tamanho,
     abertura: dist(lm[8], lm[12]) / tamanho,           // indicador x médio: separado ou juntinho
     ok: dist(lm[4], lm[8]) < tamanho * .5 && ext.medio && ext.anelar && ext.mindinho,
+    pinca: Math.max(dist(lm[8],lm[4]),dist(lm[12],lm[4]),dist(lm[16],lm[4])) < tamanho*1.1 && !ext.indicador,
+    formaL: ext.polegar && ext.indicador && !ext.medio && !ext.anelar && !ext.mindinho,
+    formaY: ext.polegar && ext.mindinho && !ext.indicador && !ext.medio && !ext.anelar,
+    formaF: dist(lm[4],lm[8]) < tamanho*.55 && ext.medio && ext.anelar && ext.mindinho,
+    formaP: ext.indicador && ext.medio && !ext.anelar && !ext.mindinho,
+    quatro: ext.indicador && ext.medio && ext.anelar && ext.mindinho,
     punho: !ext.indicador && !ext.medio && !ext.anelar && !ext.mindinho,
     aberta: ext.indicador && ext.medio && ext.anelar && ext.mindinho };
 }
 
-// histórico curto do centro da mão (aceno, balanço, sequência)
-let historico = []; // {t,x,y,aberta,abertura,punho}
-function oscilacao(eixo, janelaMs, amplitudeMin){
-  const agora = performance.now();
-  const pts = historico.filter(p=>agora-p.t < janelaMs);
+// histórico de trajetórias (configuração + posição ao longo do tempo)
+let historico = [];
+function oscilacao(eixo, janelaMs, amplitudeMin, hist=historico){
+  const agora = performance.now(), pts = hist.filter(p=>agora-p.t < janelaMs);
   if (pts.length < 6) return false;
-  let trocas = 0, ultimoSinal = 0, min = 1, max = 0;
-  for (let i=1;i<pts.length;i++){
-    const d = pts[i][eixo] - pts[i-1][eixo];
-    min = Math.min(min, pts[i][eixo]); max = Math.max(max, pts[i][eixo]);
-    if (Math.abs(d) < .004) continue;
-    const sinal = Math.sign(d);
-    if (ultimoSinal && sinal !== ultimoSinal) trocas++;
-    ultimoSinal = sinal;
-  }
-  return trocas >= 2 && (max-min) > amplitudeMin;
+  let trocas=0, ultimo=0, min=1, max=0;
+  for(let i=1;i<pts.length;i++){ const d=pts[i][eixo]-pts[i-1][eixo]; min=Math.min(min,pts[i][eixo]); max=Math.max(max,pts[i][eixo]);
+    if(Math.abs(d)<.004) continue; const sg=Math.sign(d); if(ultimo&&sg!==ultimo)trocas++; ultimo=sg; }
+  return trocas>=2 && (max-min)>amplitudeMin;
 }
-
-let seqBonito = null, seqObrigado = null, bonitoCooldown = 0;
+let cooldowns={};
+function sequencia(id, condInicio, condFim, janela=3000){
+  const agora=performance.now(); if(agora<(cooldowns[id]||0)) return false;
+  const pts=historico.filter(p=>agora-p.t<janela);
+  const ini=pts.find(p=>condInicio(p)); if(!ini) return false;
+  const fim=pts.filter(p=>p.t>ini.t+180).find(p=>condFim(p,ini));
+  if(fim && condFim(historico[historico.length-1],ini)){ cooldowns[id]=agora+3000; return true; }
+  return false;
+}
 function classificar(maos, agora){
-  if (!maos.length) return null;
-  const m = maos[0], e = m.ext;
-  // AMOR com duas mãos fechadas juntinhas (peito) — reserva além do ILY
-  if (maos.length >= 2 && maos[0].punho && maos[1].punho &&
-      dist(maos[0].centro, maos[1].centro) < maos[0].tamanho * 2.2) return 'amor';
-  if (e.polegar && e.indicador && e.mindinho && !e.medio && !e.anelar) return 'amor';
-  if (m.ok) return 'legal';
-  if (e.indicador && e.medio && !e.anelar && !e.mindinho){
-    if (m.abertura > .55) return 'paz';
-    if (oscilacao('x', 1300, .07)) return 'nao';
-    return null;
+  if(!maos.length) return null;
+  const m=maos[0], e=m.ext, h=historico[historico.length-1]||{};
+  // duas mãos
+  if(maos.length>=2){
+    const [a,b]=maos, juntas=dist(a.centro,b.centro)<a.tamanho*2.6;
+    if(a.formaP&&b.formaP&&sequencia('paz',p=>p.duasP&&p.y<.62,p=>p.duasP&&p.y>.55)) return 'paz!';
+    if(a.formaF&&b.formaF&&oscilacao('x',1600,.05)&&sequencia('feliz',p=>p.duasF&&p.y<.5,p=>p.duasF&&p.y>.45)) return 'feliz!';
+    if(juntas&&a.aberta&&b.aberta&&a.centro.y>.4&&a.centro.y<.8&&oscilacao('y',1600,.035)) return 'porfavor';
+    if(juntas&&a.aberta&&b.aberta&&Math.abs(a.lm[8].x-b.lm[8].x)<.24&&Math.abs(a.lm[8].y-b.lm[8].y)<.12&&a.centro.y>.35&&a.centro.y<.75) return 'casa';
+    if(juntas&&((a.punho&&b.aberta)||(b.punho&&a.aberta))&&sequencia('ajuda',p=>p.ajuda&&p.y>.55,p=>p.ajuda&&p.y<.5)) return 'ajuda!';
   }
-  if (e.polegar && !e.indicador && !e.medio && !e.anelar && !e.mindinho &&
-      m.lm[4].y < m.lm[0].y - m.tamanho * .5) return 'bom';
-
-  // sequências com movimento (bonito / obrigado) — disparam ao completar
-  if (m.aberta && m.abertura > .32 && m.centro.y < .5 && agora > bonitoCooldown) seqBonito = { t:agora, y:m.centro.y };
-  if (seqBonito && m.punho && agora - seqBonito.t < 2800 && m.centro.y > seqBonito.y + .07){
-    seqBonito = null; bonitoCooldown = agora + 3500; return 'bonito!';
-  }
-  if (m.aberta && m.abertura <= .32 && !e.polegar && m.centro.y > .3 && m.centro.y < .68 && !seqObrigado)
-    seqObrigado = { t:agora, y:m.centro.y };
-  if (seqObrigado && m.aberta && agora - seqObrigado.t > 250 && agora - seqObrigado.t < 2800 &&
-      m.centro.y > seqObrigado.y + .13){ seqObrigado = null; return 'obrigado!'; }
-  if (seqObrigado && agora - seqObrigado.t >= 2800) seqObrigado = null;
-
-  if (m.aberta && oscilacao('x', 1400, .09)) return 'oi';
-  if (m.punho && !e.polegar && oscilacao('y', 1500, .06)) return 'sim';
+  // sequências de movimento (início -> fim)
+  if(sequencia('bonito',p=>p.aberta&&p.y<.48,p=>p.punho&&p.y>.42)) return 'bonito!';
+  if(sequencia('amor',p=>p.aberta&&p.y>.42&&p.y<.8,p=>p.punho&&p.y>.42&&p.y<.85)) return 'amor!';
+  if(sequencia('bom',p=>p.pinca&&p.y<.55,p=>p.aberta&&p.y>.45)) return 'bom!';
+  if(maos.length===1&&sequencia('obrigado',p=>p.aberta&&p.juntos&&p.y<.5,p=>p.aberta&&p.y>.52)) return 'obrigado!';
+  if(sequencia('desculpa',p=>p.formaY&&p.y>.45,p=>p.formaY&&p.y<.48)) return 'desculpa!';
+  // repetições / oscilações com configuração certa
+  if(m.pinca&&m.centro.y<.55&&oscilacao('y',1500,.045)) return 'comer';
+  if(m.formaL&&m.centro.y<.6&&oscilacao('y',1500,.04)) return 'agua';
+  if(m.quatro&&m.centro.y<.6&&oscilacao('y',1500,.05)) return 'legal';
+  if(m.aberta&&m.centro.y>.42&&m.centro.y<.85&&oscilacao('y',1500,.04)&&!oscilacao('x',1500,.08)) return 'amigo';
+  if(e.mindinho&&!e.indicador&&!e.medio&&!e.anelar&&oscilacao('x',1400,.06)) return 'oi';
+  if(m.aberta&&m.centro.y<.55&&oscilacao('x',1400,.09)) return 'oi';
+  if(m.formaP&&m.abertura<=.55&&oscilacao('x',1300,.07)) return 'nao';
+  if(m.punho&&oscilacao('y',1500,.06)) return 'sim!';
   return null;
 }
-
+function registrar(maos,agora){
+  if(!maos.length){historico=[];return;}
+  const m=maos[0];
+  historico.push({t:agora,x:m.centro.x,y:m.centro.y,aberta:m.aberta,punho:m.punho,pinca:m.pinca,formaY:m.formaY,
+    juntos:m.abertura<=.4, duasP:maos.length>=2&&maos[0].formaP&&maos[1].formaP,
+    duasF:maos.length>=2&&maos[0].formaF&&maos[1].formaF,
+    ajuda:maos.length>=2&&((maos[0].punho&&maos[1].aberta)||(maos[1].punho&&maos[0].aberta))});
+  historico=historico.filter(p=>agora-p.t<3200);
+}
 // ---------- segurar 0,6s, falar uma vez, só repetir depois de soltar ----------
 let candidato = null, candidatoDesde = 0, travado = null, semSinalDesde = 0, palavraAte = 0;
 window.__reconhecidos = [];
@@ -182,10 +216,7 @@ function desenhar(maos){
 function processar(landmarks, agora){
   const maos = landmarks.map(caracteristicas);
   desenhar(maos);
-  if (maos.length){
-    historico.push({ t:agora, x:maos[0].centro.x, y:maos[0].centro.y });
-    historico = historico.filter(p=>agora-p.t < 2200);
-  } else historico = [];
+  registrar(maos, agora);
   processarSinal(classificar(maos, agora), agora);
   if (!maos.length && !travado) statusEl.textContent = '👀 procurando suas mãos… mostre uma mão';
 }
@@ -303,10 +334,10 @@ const mini = document.createElement('canvas'), miniCtx = mini.getContext('2d');
 let ultimaDeteccao = 0;
 function loopCamera(agora){
   if (!rodando) return;
-  if (agora - ultimaDeteccao >= 66 && video.readyState >= 2 && video.videoWidth){  // ~15/s, frame 320px
+  if (agora - ultimaDeteccao >= 55 && video.readyState >= 2 && video.videoWidth){  // ~15/s, frame 320px
     ultimaDeteccao = agora;
     try{
-      const esc = Math.min(1, 320 / Math.max(video.videoWidth, video.videoHeight));
+      const esc = Math.min(1, 256 / Math.max(video.videoWidth, video.videoHeight));
       mini.width = Math.max(2, Math.round(video.videoWidth*esc));
       mini.height = Math.max(2, Math.round(video.videoHeight*esc));
       miniCtx.drawImage(video, 0, 0, mini.width, mini.height);
@@ -341,21 +372,29 @@ function maoSintetica(cx, cy, dedos, abertura = .8){
 const TODOS = { polegar:true, indicador:true, medio:true, anelar:true, mindinho:true };
 const PUNHO = { polegar:false, indicador:false, medio:false, anelar:false, mindinho:false };
 function cenaDemo(t){
-  // cada sinal ~2,4s, com pausa entre eles pra soltar a trava
-  const roteiro = [
-    ()=> t%1 < .45 ? maoSintetica(.5,.34,TODOS,.95) : maoSintetica(.5,.55,PUNHO),                       // bonito
-    ()=> maoSintetica(.5,.48,{polegar:true,indicador:true,medio:false,anelar:false,mindinho:true}),   // amor
-    ()=> maoSintetica(.5+Math.sin(t*9)*.13,.36,TODOS,.9),                                               // oi
-    ()=> maoSintetica(.5,.38+(t%1)*.24,{polegar:false,indicador:true,medio:true,anelar:true,mindinho:true},.35), // obrigado
-    ()=> maoSintetica(.5,.48,{polegar:false,ok:true,indicador:true,medio:true,anelar:true,mindinho:true}),       // legal
-    ()=> maoSintetica(.5,.48,{polegar:false,indicador:true,medio:true,anelar:false,mindinho:false},1.5),         // paz
-    ()=> maoSintetica(.5,.5+Math.sin(t*8)*.05,PUNHO),                                                   // sim
-    ()=> maoSintetica(.5+Math.sin(t*9)*.1,.48,{polegar:false,indicador:true,medio:true,anelar:false,mindinho:false},.3), // não
-    ()=> maoSintetica(.5,.55,{polegar:true,indicador:false,medio:false,anelar:false,mindinho:false}), // bom
+  const AB=TODOS, PU=PUNHO, BJ={polegar:false,indicador:true,medio:true,anelar:true,mindinho:true};
+  const roteiro=[
+    u=>u<.45?[maoSintetica(.5,.32,AB,.95)]:[maoSintetica(.5,.55,PU)],                       // bonito
+    u=>u<.45?[maoSintetica(.5,.62,AB,.9)]:[maoSintetica(.5,.64,PU)],                        // amor
+    u=>[maoSintetica(.5+Math.sin(u*18)*.1,.36,{polegar:false,indicador:false,medio:false,anelar:false,mindinho:true})], // oi
+    u=>[maoSintetica(.5,.34+u*.3,BJ,.3)],                                                   // obrigado
+    u=>[maoSintetica(.72,.42+Math.sin(u*16)*.05,BJ,.8)],                                    // legal
+    u=>{const y=.42+u*.25,P={polegar:false,indicador:true,medio:true,anelar:false,mindinho:false},a=maoSintetica(.38,y,P,.4),b=maoSintetica(.62,y,P,.4);b.forEach(p=>p.x=1-p.x);return[a,b];}, // paz
+    u=>[maoSintetica(.5,.55+Math.sin(u*16)*.05,PU)],                                        // sim
+    u=>[maoSintetica(.5+Math.sin(u*16)*.09,.48,{polegar:false,indicador:true,medio:true,anelar:false,mindinho:false},.3)], // não
+    u=>u<.45?[maoSintetica(.5,.42,PU)]:[maoSintetica(.5,.6,AB,.9)],                         // bom (pinça aprox punho->aberta)
+    u=>{const y=.34+u*.28,x=Math.sin(u*20)*.04,F={polegar:false,ok:true,indicador:true,medio:true,anelar:true,mindinho:true};return[maoSintetica(.3+x,y,F,.8),maoSintetica(.7-x,y,F,.8)];}, // feliz
+    u=>[maoSintetica(.5,.62+Math.sin(u*16)*.04,BJ,.9)],                                     // amigo
+    u=>[maoSintetica(.38,.55,AB,.7),maoSintetica(.62,.55,AB,.7)],                             // casa (pontas próximas)
+    u=>[maoSintetica(.5,.42+Math.sin(u*16)*.04,PU)],                                        // comer (pinça aprox)
+    u=>[maoSintetica(.5,.48+Math.sin(u*16)*.04,{polegar:true,indicador:true,medio:false,anelar:false,mindinho:false})], // água L
+    u=>{const y=.66-u*.22;return[maoSintetica(.5,y,PU),maoSintetica(.5,y+.14,BJ,.9)];},     // ajuda
+    u=>[maoSintetica(.46,.6+Math.sin(u*14)*.035,AB,.7),maoSintetica(.54,.6+Math.sin(u*14)*.035,AB,.7)], // por favor
+    u=>[maoSintetica(.5,.62-u*.24,{polegar:true,indicador:false,medio:false,anelar:false,mindinho:true})], // desculpa Y
   ];
-  const ciclo = 2.4, i = Math.floor(t/ciclo) % roteiro.length, dentro = (t % ciclo);
-  if (dentro > 2.0) return [];                    // pausa: solta o sinal
-  return [roteiro[i](dentro/2.0 + Math.floor(t/ciclo))];
+  const ciclo=2.6,i=Math.floor(t/ciclo)%roteiro.length,dentro=t%ciclo;
+  if(dentro>2.15) return [];
+  return roteiro[i](dentro/2.15);
 }
 let demoInicio = 0, ultimaDemo = 0;
 function loopDemo(agora){
@@ -368,8 +407,7 @@ function loopDemo(agora){
   ctx.font = `${Math.round(tela.width*.5)}px serif`; ctx.textAlign = 'center';
   ctx.fillText('🧑', tela.width/2, tela.height*.78);
   if (agora - ultimaDemo >= 66){ ultimaDemo = agora; const maos = cenaDemo(t).map(caracteristicas); desenhar(maos);
-    if (maos.length){ historico.push({t:agora,x:maos[0].centro.x,y:maos[0].centro.y}); historico = historico.filter(p=>agora-p.t<2200); }
-    else historico = [];
+    registrar(maos, agora);
     processarSinal(classificar(maos, agora), agora);
   }
   requestAnimationFrame(loopDemo);

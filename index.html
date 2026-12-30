@@ -6,7 +6,7 @@
 <title>Libras que fala — protótipo | Kliq</title>
 <meta name="description" content="Faça sinais fáceis em Libras na câmera e o celular mostra e fala a palavra. Protótipo com hand tracking no navegador.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤟</text></svg>">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main class="palco">
@@ -39,7 +39,7 @@
       </ol>
       <div id="erro" class="erro" hidden></div>
       <h2 class="guia-titulo">Guia de sinais que ele entende</h2>
-      <p class="guia-nota">Segure o sinal por ~0,6s. Toque num card pra ouvir a palavra. É um protótipo: Libras de verdade tem movimento, expressão facial e sinais regionais — aqui só entram os que a regra dos dedos consegue distinguir.</p>
+      <p class="guia-nota">Faça o movimento completo do sinal. Toque num card pra ouvir a palavra. É um protótipo: Libras de verdade tem movimento, expressão facial e sinais regionais — aqui só entram os que a regra dos dedos consegue distinguir.</p>
       <div id="guia" class="guia"></div>
       <p class="dica">Lugar iluminado, mão inteira no quadro, fundo simples. Funciona em pé ou deitado.</p>
     </div>
@@ -47,11 +47,11 @@
 
   <div id="controles" class="controles" hidden>
     <button id="btn-guia" class="btn-ctl destaque">🤟 Guia de sinais</button>
-    <button id="btn-trocar" class="btn-ctl">🔄 Trocar câmera</button>
+    <select id="voz" class="btn-ctl" aria-label="Voz"></select><button id="btn-voz-teste" class="btn-ctl">🔊 Testar voz</button><button id="btn-trocar" class="btn-ctl">🔄 Trocar câmera</button>
     <button id="btn-retry" class="btn-ctl" hidden>↻ Tentar de novo</button>
   </div>
   <div class="rodape">feito com MediaPipe Hands · Kliq</div>
 </main>
-<script type="module" src="script.js?v=1"></script>
+<script type="module" src="script.js?v=2"></script>
 </body>
 </html>
