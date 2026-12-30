@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Libras que fala — protótipo | Kliq</title>
+<meta name="description" content="Faça sinais fáceis em Libras na câmera e o celular mostra e fala a palavra. Protótipo com hand tracking no navegador.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤟</text></svg>">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main class="palco">
+  <video id="camera" autoplay playsinline muted></video>
+  <canvas id="tela"></canvas>
+
+  <header class="topo">
+    <div class="logo">🤟 LIBRAS QUE FALA</div>
+    <div id="status" class="status">pronto pra começar</div>
+  </header>
+
+  <div id="palavra" class="palavra" hidden>
+    <div id="palavra-emoji" class="palavra-emoji">✨</div>
+    <div id="palavra-texto" class="palavra-texto">BONITO</div>
+    <div class="palavra-barra"><i id="palavra-progresso"></i></div>
+  </div>
+
+  <section id="inicio" class="inicio">
+    <div class="cartao">
+      <p class="selo">PROTÓTIPO · HAND TRACKING + VOZ</p>
+      <h1>Faça o sinal.<br>O celular <span>fala</span> 🤟</h1>
+      <p class="sub">A câmera lê os 21 pontos da sua mão, reconhece sinais fáceis e fala a palavra em voz alta. Nada é gravado nem enviado — tudo roda no seu navegador.</p>
+      <button id="btn-camera" class="btn-principal">📷 Permitir câmera e começar</button>
+      <button id="btn-demo" class="btn-demo">Ver modo demo (sem câmera)</button>
+      <ol id="passos" class="passos" hidden>
+        <li data-passo="permissao">Pedindo permissão da câmera…</li>
+        <li data-passo="camera">Câmera aberta — você aparece na tela</li>
+        <li data-passo="ia">Carregando a IA das mãos…</li>
+        <li data-passo="pronto">Pronto! Faça um sinal do guia</li>
+      </ol>
+      <div id="erro" class="erro" hidden></div>
+      <h2 class="guia-titulo">Guia de sinais que ele entende</h2>
+      <p class="guia-nota">Segure o sinal por ~0,6s. Toque num card pra ouvir a palavra. É um protótipo: Libras de verdade tem movimento, expressão facial e sinais regionais — aqui só entram os que a regra dos dedos consegue distinguir.</p>
+      <div id="guia" class="guia"></div>
+      <p class="dica">Lugar iluminado, mão inteira no quadro, fundo simples. Funciona em pé ou deitado.</p>
+    </div>
+  </section>
+
+  <div id="controles" class="controles" hidden>
+    <button id="btn-guia" class="btn-ctl destaque">🤟 Guia de sinais</button>
+    <button id="btn-trocar" class="btn-ctl">🔄 Trocar câmera</button>
+    <button id="btn-retry" class="btn-ctl" hidden>↻ Tentar de novo</button>
+  </div>
+  <div class="rodape">feito com MediaPipe Hands · Kliq</div>
+</main>
+<script type="module" src="script.js?v=1"></script>
+</body>
+</html>
